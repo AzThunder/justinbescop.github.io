@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { publicUrl } from '../lib/public-url';
 
 interface Props {
   title: string;
@@ -7,7 +8,7 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
-const iconUrl = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/site-icon.png`;
+const iconUrl = publicUrl('/site-icon.png');
 ---
 
 <!doctype html>

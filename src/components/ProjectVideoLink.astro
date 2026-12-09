@@ -1,13 +1,13 @@
 ---
 import type { ProjectVideo } from '../data/projects';
+import { publicUrl } from '../lib/public-url';
 
 interface Props {
   video: ProjectVideo;
 }
 
 const { video } = Astro.props;
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const videoUrl = (file: string) => `${base}/media/videos/${encodeURIComponent(file)}`;
+const videoUrl = (file: string) => publicUrl(`/media/videos/${encodeURIComponent(file)}`);
 const src = videoUrl(video.file);
 const dialogId = `video-${video.id}`;
 ---

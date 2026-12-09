@@ -1,5 +1,6 @@
 ---
 import type { Thumbnail } from '../data/thumbnail';
+import { publicUrl } from '../lib/public-url';
 
 interface Props {
   thumbnail?: Thumbnail;
@@ -10,15 +11,15 @@ const { thumbnail } = Astro.props;
 
 {
   thumbnail?.kind === 'image' && (
-    <img class="entry-thumbnail" src={thumbnail.src} alt={thumbnail.alt} loading="lazy" />
+    <img class="entry-thumbnail" src={publicUrl(thumbnail.src)} alt={thumbnail.alt} loading="lazy" />
   )
 }
 {
   thumbnail?.kind === 'video' && (
     <video
       class="entry-thumbnail"
-      src={thumbnail.src}
-      poster={thumbnail.poster}
+      src={publicUrl(thumbnail.src)}
+      poster={thumbnail.poster && publicUrl(thumbnail.poster)}
       aria-label={thumbnail.label}
       preload="none"
       controls

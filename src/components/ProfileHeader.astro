@@ -1,12 +1,12 @@
 ---
 import type { Profile } from '../data/profile';
+import { publicUrl } from '../lib/public-url';
 
 interface Props {
   profile: Profile;
 }
 
 const { profile } = Astro.props;
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <section class="about" id="about" aria-labelledby="profile-name">
@@ -27,7 +27,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               );
             }
 
-            const pdfUrl = `${base}/media/${encodeURIComponent(pdf)}`;
+            const pdfUrl = publicUrl(`/media/${encodeURIComponent(pdf)}`);
             const dialogId = `profile-pdf-${index}`;
             const title = `${profile.name} — ${label}`;
 
@@ -55,7 +55,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     {
       profile.portrait ? (
         <div class="portrait">
-          <img src={profile.portrait.src} alt={profile.portrait.alt} />
+          <img src={publicUrl(profile.portrait.src)} alt={profile.portrait.alt} />
         </div>
       ) : (
         <div class="portrait media-placeholder">Portrait placeholder</div>
