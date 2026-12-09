@@ -1,0 +1,65 @@
+---
+import type { ProjectVideo } from '../data/projects';
+
+interface Props {
+  video: ProjectVideo;
+}
+
+const { video } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const videoUrl = (file: string) => `${base}/media/videos/${encodeURIComponent(file)}`;
+const src = videoUrl(video.file);
+const dialogId = `video-${video.id}`;
+---
+
+<li data-project-video>
+  <a href={src} data-video-link aria-haspopup="dialog" aria-controls={dialogId}>{video.title}</a>
+  <dialog class="media-dialog" id={dialogId} aria-labelledby={`${dialogId}-title`}>
+    <header class="media-dialog-header">
+      <h4 class="media-dialog-title" id={`${dialogId}-title`}>{video.title}</h4>
+      <form method="dialog">
+        <button type="submit" autofocus>Close</button>
+      </form>
+    </header>
+    <video src={src} controls playsinline preload="none">
+      {video.subtitles && (
+        <track
+          kind="subtitles"
+          src={videoUrl(video.subtitles.file)}
+          srclang={video.subtitles.language}
+          label={video.subtitles.label}
+          default
+        />
+      )}
+      <a href={src}>Open the video file</a>
+    </video>
+  </dialog>
+</li>
+
+<script>
+  for (const item of document.querySelectorAll('[data-project-video]')) {
+    const link = item.querySelector<HTMLAnchorElement>('[data-video-link]');
+    const dialog = item.querySelector('dialog');
+    const video = dialog?.querySelector('video');
+    if (!link || !dialog || !video || typeof dialog.showModal !== 'function') continue;
+
+    const subtitles = video.querySelector('track[default]');
+    let firstOpen = true;
+
+    link.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      event.preventDefault();
+      dialog.showModal();
+      if (firstOpen && subtitles) subtitles.track.mode = 'showing';
+      firstOpen = false;
+      // Native controls remain available if playback is blocked.
+      void video.play().catch(() => {});
+    });
+
+    dialog.addEventListener('close', () => {
+      video.pause();
+      link.focus({ preventScroll: true });
+    });
+  }
+</script>

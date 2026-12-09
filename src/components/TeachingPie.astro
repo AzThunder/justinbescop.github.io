@@ -1,0 +1,100 @@
+---
+import type { TeachingSlice } from '../data/teaching';
+
+interface Props {
+  title: string;
+  slices: readonly TeachingSlice[];
+}
+
+const { title, slices } = Astro.props;
+---
+
+<figure class="teaching-chart" data-teaching-pie>
+  <figcaption>{title}</figcaption>
+  <div class="teaching-chart-canvas" hidden>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <ul class="teaching-chart-legend">
+    {
+      slices.map(({ label, hours }) => (
+        <li>
+          <button type="button" data-label={label} data-hours={hours} aria-pressed="false" disabled>
+            <span class="teaching-chart-swatch" aria-hidden="true"></span>
+            <span>{label}</span>
+            <span class="teaching-chart-hours">{hours} h</span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</figure>
+
+<script>
+  import { ArcElement, Chart, PieController, Tooltip } from 'chart.js';
+
+  Chart.register(PieController, ArcElement, Tooltip);
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 });
+
+  for (const figure of document.querySelectorAll('[data-teaching-pie]')) {
+    const frame = figure.querySelector<HTMLElement>('.teaching-chart-canvas');
+    const canvas = frame?.querySelector('canvas');
+    const buttons = Array.from(figure.querySelectorAll<HTMLButtonElement>('button[data-hours]'));
+    if (!frame || !canvas || !buttons.length) continue;
+
+    const labels = buttons.map((button) => button.dataset.label ?? '');
+    const hours = buttons.map((button) => Number(button.dataset.hours));
+    const colors = buttons.map((button) => getComputedStyle(button).getPropertyValue('--slice-color').trim());
+    const total = hours.reduce((sum, value) => sum + value, 0);
+
+    frame.hidden = false;
+    const chart = new Chart(canvas, {
+      type: 'pie',
+      data: {
+        labels,
+        datasets: [{
+          data: hours,
+          backgroundColor: colors,
+          borderColor: '#ffffff',
+          borderWidth: 2,
+          hoverOffset: 8,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: prefersReducedMotion ? false : { duration: 180, animateRotate: false },
+        layout: { padding: 10 },
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: ({ label, parsed }) => `${label} · ${parsed} h (${percent.format(parsed / total)})`,
+            },
+          },
+        },
+      },
+    });
+
+    let selectedIndex: number | undefined;
+    const highlight = (index = selectedIndex) => {
+      chart.setActiveElements(index === undefined ? [] : [{ datasetIndex: 0, index }]);
+      chart.update();
+    };
+
+    buttons.forEach((button, index) => {
+      button.disabled = false;
+      button.addEventListener('mouseenter', () => highlight(index));
+      button.addEventListener('mouseleave', () => highlight());
+      button.addEventListener('focus', () => highlight(index));
+      button.addEventListener('blur', () => highlight());
+      button.addEventListener('click', () => {
+        selectedIndex = selectedIndex === index ? undefined : index;
+        buttons.forEach((item, itemIndex) => {
+          item.setAttribute('aria-pressed', String(itemIndex === selectedIndex));
+        });
+        highlight();
+      });
+    });
+  }
+</script>

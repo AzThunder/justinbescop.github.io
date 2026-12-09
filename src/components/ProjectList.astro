@@ -1,0 +1,35 @@
+---
+import type { Project } from '../data/projects';
+import EntryThumbnail from './EntryThumbnail.astro';
+import ProjectVideoLink from './ProjectVideoLink.astro';
+
+interface Props {
+  entries: readonly Project[];
+}
+
+const { entries } = Astro.props;
+---
+
+<div class="entry-list">
+  {
+    entries.map(({ title, description, thumbnail, link, links, videos = [] }) => {
+      const projectLinks = links ?? (link ? [link] : []);
+
+      return (
+        <article class:list={['entry', { 'entry-without-thumbnail': !thumbnail }]}>
+          {thumbnail && <EntryThumbnail thumbnail={thumbnail} />}
+          <div class="entry-content">
+            <h3>{title}</h3>
+            <p>{description}</p>
+            {(projectLinks.length > 0 || videos.length > 0) && (
+              <ul class="text-links entry-links" aria-label={`Links for ${title}`}>
+                {projectLinks.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+                {videos.map((video) => <ProjectVideoLink video={video} />)}
+              </ul>
+            )}
+          </div>
+        </article>
+      );
+    })
+  }
+</div>

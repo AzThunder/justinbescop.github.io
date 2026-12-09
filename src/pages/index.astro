@@ -1,16 +1,60 @@
 ---
+import ProfileHeader from '../components/ProfileHeader.astro';
+import ProjectList from '../components/ProjectList.astro';
+import PublicationList from '../components/PublicationList.astro';
+import Section from '../components/Section.astro';
+import TeachingPie from '../components/TeachingPie.astro';
+import { profile } from '../data/profile';
+import { projects } from '../data/projects';
+import { publications } from '../data/publications';
+import { getTeachingCharts } from '../data/teaching';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const teachingCharts = await getTeachingCharts();
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title={profile.name} description={profile.siteDescription}>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Main navigation">
+      <a class="site-name" href="#top">{profile.name}</a>
+      <ul class="text-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#publications">Publications</a></li>
+        <li><a href="#research-projects">Projects</a></li>
+        <li><a href="#teaching-and-supervision">Teaching</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <ProfileHeader profile={profile} />
+
+    <Section id="research-interests" title="Research interests">
+      <p>{profile.researchInterests.join(' · ')}</p>
+    </Section>
+
+    <Section id="publications" title="Publications">
+      <PublicationList entries={publications} />
+    </Section>
+
+    <Section id="research-projects" title="Research projects">
+      <ProjectList entries={projects} />
+    </Section>
+
+    <Section id="teaching-and-supervision" title="Teaching and supervision">
+      <p class="muted">{profile.teachingAndSupervision}</p>
+      <div class="teaching-charts" aria-describedby="teaching-charts-note">
+        <TeachingPie title="Hours by activity" slices={teachingCharts.activity} />
+        <TeachingPie title="Hours by study level" slices={teachingCharts.level} />
+      </div>
+      <p class="teaching-charts-note muted" id="teaching-charts-note">
+        Hours are shown as tutorial equivalents. Supervision is estimated at four hours per student, with four hours for the entire L3 group project.
+      </p>
+    </Section>
+  </main>
+
+  <footer class="site-footer">
+    <span>{profile.name}</span>
+    <a href="#top">Back to top</a>
+  </footer>
+</BaseLayout>

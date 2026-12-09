@@ -1,0 +1,8 @@
+academic_year,institution,course_id,course,study_level,session_type,contact_hours
+2023-2024,IMT Nord Europe,intro-computing,Introduction to Computing,L1,Lab,7.5
+2023-2024,IMT Nord Europe,database-management,Database Management Systems,L2,Tutorial,19.5
+2023-2024,IMT Nord Europe,algorithms-programming,Introduction to Algorithms and Programming,L1,Lab,33
+2024-2025,IMT Nord Europe,database-management,Database Management Systems,L2,Tutorial,22.5
+2024-2025,IMT Nord Europe,intro-computing,Introduction to Computing,L1,Lab,6
+2024-2025,IMT Nord Europe,algorithms-programming,Introduction to Algorithms and Programming,L1,Lab,43.5
+2025-2026,IMT Nord Europe,intro-computing,Introduction to Computing,L1,Lab,6

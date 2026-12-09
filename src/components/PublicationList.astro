@@ -1,0 +1,35 @@
+---
+import type { Publication } from '../data/publications';
+import EntryThumbnail from './EntryThumbnail.astro';
+
+interface Props {
+  entries: readonly Publication[];
+}
+
+const { entries } = Astro.props;
+---
+
+<div class="entry-list">
+  {
+    entries.map(({ title, thumbnail, authors, venue, year, note, links }) => {
+      const citation = [venue, year].filter(Boolean).join(' · ');
+
+      return (
+        <article class="entry">
+          <EntryThumbnail thumbnail={thumbnail} />
+          <div class="entry-content">
+            <h3>{title}</h3>
+            {authors?.length ? <p class="entry-meta">{authors.join(', ')}</p> : null}
+            {citation && <p class="entry-meta">{citation}</p>}
+            {note && <p class="muted">{note}</p>}
+            {links?.length ? (
+              <ul class="text-links entry-links" aria-label={`Links for ${title}`}>
+                {links.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+              </ul>
+            ) : null}
+          </div>
+        </article>
+      );
+    })
+  }
+</div>

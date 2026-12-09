@@ -1,0 +1,29 @@
+---
+import type { Thumbnail } from '../data/thumbnail';
+
+interface Props {
+  thumbnail?: Thumbnail;
+}
+
+const { thumbnail } = Astro.props;
+---
+
+{
+  thumbnail?.kind === 'image' && (
+    <img class="entry-thumbnail" src={thumbnail.src} alt={thumbnail.alt} loading="lazy" />
+  )
+}
+{
+  thumbnail?.kind === 'video' && (
+    <video
+      class="entry-thumbnail"
+      src={thumbnail.src}
+      poster={thumbnail.poster}
+      aria-label={thumbnail.label}
+      preload="none"
+      controls
+      playsinline
+    ></video>
+  )
+}
+{!thumbnail && <div class="entry-thumbnail media-placeholder">Thumbnail placeholder</div>}

@@ -1,0 +1,84 @@
+---
+import type { Profile } from '../data/profile';
+
+interface Props {
+  profile: Profile;
+}
+
+const { profile } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<section class="about" id="about" aria-labelledby="profile-name">
+  <h1 id="profile-name">{profile.name}</h1>
+  <div class="about-content">
+    <div class="about-text">
+      <p class="muted">{profile.academicTitle}</p>
+      {profile.biography.map((paragraph) => <p>{paragraph}</p>)}
+
+      <ul class="text-links professional-links" aria-label="Professional links">
+        {
+          profile.links.map(({ label, href, pdf }, index) => {
+            if (!pdf) {
+              return (
+                <li>
+                  {href ? <a href={href}>{label}</a> : <span class="muted">{label} (pending)</span>}
+                </li>
+              );
+            }
+
+            const pdfUrl = `${base}/media/${encodeURIComponent(pdf)}`;
+            const dialogId = `profile-pdf-${index}`;
+            const title = `${profile.name} — ${label}`;
+
+            return (
+              <li data-profile-pdf>
+                <a href={pdfUrl} data-pdf-link aria-haspopup="dialog" aria-controls={dialogId}>{label}</a>
+                <dialog class="media-dialog" id={dialogId} aria-labelledby={`${dialogId}-title`}>
+                  <header class="media-dialog-header">
+                    <h2 class="media-dialog-title" id={`${dialogId}-title`}>{title}</h2>
+                    <form method="dialog">
+                      <button type="submit" autofocus>Close</button>
+                    </form>
+                  </header>
+                  <iframe class="profile-pdf-preview" title={title}></iframe>
+                  <p class="profile-pdf-fallback">
+                    <a href={pdfUrl} target="_blank" rel="noopener">Open PDF in a new tab</a>
+                  </p>
+                </dialog>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+    {
+      profile.portrait ? (
+        <div class="portrait">
+          <img src={profile.portrait.src} alt={profile.portrait.alt} />
+        </div>
+      ) : (
+        <div class="portrait media-placeholder">Portrait placeholder</div>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  for (const item of document.querySelectorAll('[data-profile-pdf]')) {
+    const link = item.querySelector<HTMLAnchorElement>('[data-pdf-link]');
+    const dialog = item.querySelector('dialog');
+    const preview = dialog?.querySelector('iframe');
+    if (!link || !dialog || !preview || typeof dialog.showModal !== 'function') continue;
+
+    link.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      event.preventDefault();
+      dialog.showModal();
+      if (!preview.hasAttribute('src')) preview.src = link.href;
+    });
+
+    dialog.addEventListener('close', () => link.focus({ preventScroll: true }));
+  }
+</script>
