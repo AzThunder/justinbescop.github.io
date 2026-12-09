@@ -15,7 +15,7 @@ export const profile: Profile = {
   academicTitle: 'Postdoctoral Researcher at IMT Nord Europe',
   links: [
     { label: 'Email', href: 'mailto:justin.bescop@imt-nord-europe.fr' },
-    { label: 'CV', pdf: 'FR-CV académique - Justin Bescop.pdf' },
+    { label: 'CV', pdf: 'Justin Bescop CV.pdf' },
     { label: 'ORCID', href: 'https://orcid.org/0000-0003-3816-2104' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/justin-bescop-53801b2ab/' },
   ],
